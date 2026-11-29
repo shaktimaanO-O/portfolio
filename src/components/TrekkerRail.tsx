@@ -1,10 +1,14 @@
 import { useLayoutEffect, useState, type CSSProperties } from 'react'
-import { CAMPS } from '../hooks/useCamps'
 import trekker from '../assets/trekker.png'
 
 const checkpoints = [
   ['base', 'Base Camp', 3200],
-  ...CAMPS.filter(([id]) => id !== 'contact'),
+  ['trail', 'The Trail', 3450],
+  ['gear', 'Gear', 3650],
+  ['camps', 'Campsites', 3850],
+  ['snowline', 'Snowline', 4000],
+  ['miles', 'Milestones', 4050],
+  ['horizon', 'Horizon', 4150],
   ['summit-view', 'Summit', 4200],
 ] as const
 const last = checkpoints.length - 1

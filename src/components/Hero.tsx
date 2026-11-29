@@ -19,9 +19,9 @@ export default function Hero() {
   )
 }
 
-export function ResumeLink({ className, children, download }: { className?: string; children: ReactNode; download?: boolean }) {
+export function ResumeLink({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <a className={className} href={profile.resume} download={download} target={download ? undefined : '_blank'} rel="noopener noreferrer">
+    <a className={className} href={profile.resume} target="_blank" rel="noopener noreferrer">
       {children}
     </a>
   )

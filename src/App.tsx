@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Github, MapPin, Radio } from 'luci
 import Navbar from './components/Navbar'
 import Hero, { ResumeLink } from './components/Hero'
 import PhotoBackdrop from './components/PhotoBackdrop'
-import { Snowline } from './components/Sections'
+import Snowline from './components/Snowline'
 import { useTheme } from './hooks/useTheme'
 import { achievements, competitiveProgramming, education, profile, projects, skills } from './data/portfolio'
 import TrekkerRail from './components/TrekkerRail'
