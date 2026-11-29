@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{--bg:249 248 243;--bg2:241 240 232;--ink:29 45 37;--mute:84 101 91;--acc:43 93 73;--acc2:204 149 71;
+  --m1:#c5d9da;--m2:#a0b9a1;--m3:#829d70;--m4:#607e4f;--sky1:#9bc9e6;--sky2:#bdd9e8;--night:0;--glow:0}
+:root[data-theme='night']{--bg:13 23 39;--bg2:22 37 55;--ink:233 241 250;--mute:163 182 203;--acc:145 215 201;--acc2:207 227 255;
+  --m1:#243459;--m2:#1b3140;--m3:#152d31;--m4:#102329;--sky1:#101b36;--sky2:#263a54;--night:1;--glow:1}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{@apply bg-bg text-ink font-sans antialiased overflow-x-hidden;transition:background .8s,color .8s;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:focus-visible{outline:2px solid rgb(var(--acc));outline-offset:3px}
+.trek-sky{background:radial-gradient(ellipse at 73% 12%,rgb(255 251 232/.48),transparent 54%),linear-gradient(var(--sky1),var(--sky2) 74%)}
+:root[data-theme='night'] .trek-sky{background:radial-gradient(ellipse at 73% 12%,rgb(159 187 229/.15),transparent 54%),linear-gradient(var(--sky1),var(--sky2) 74%)}
+.scenic-view{color:#fff}
+.scenic-backdrop{inset:calc(3.5rem + env(safe-area-inset-top,0px)) 0 0;overflow:hidden;background:#183347}
+.scenic-panorama{
+  position:absolute;left:0;top:0;width:var(--art-width,300svh);height:var(--art-height,100svh);
+  max-width:none;transform-origin:0 0;will-change:transform;
+}
+.scenic-foreground{
+  opacity:.93;mask-image:linear-gradient(transparent 48%,#000 67%);transition:filter .65s ease
+}
+.scenic-backdrop[data-sky='night'] .scenic-foreground{filter:brightness(.46) saturate(.72)}
+.scenic-picture{opacity:0;transition:opacity .75s ease}
+.scenic-picture[data-visible='true']{opacity:1}
+.scenic-shade{
+  background:linear-gradient(0deg,rgb(5 16 18/.81),rgb(5 16 18/.35) 37%,transparent 68%),
+    linear-gradient(90deg,rgb(9 21 23/.26),transparent 68%);
+}
+.scenic-copy{text-shadow:0 2px 24px rgb(1 11 17/.35)}
+.checkpoint-panel{box-shadow:0 12px 44px rgb(9 21 23/.12)}
+.scenic-label{@apply text-xs font-semibold uppercase tracking-[.24em] text-white/90}
+.scenic-cloud{
+  position:absolute;top:5%;left:0;width:clamp(16rem,44vw,43rem);max-width:none;
+  opacity:.56;transform:translateX(8vw);animation:scenic-drift 104s linear -42s infinite;
+  transition:opacity .65s ease;
+}
+.scenic-cloud-far{top:10%;width:clamp(12rem,30vw,30rem);opacity:.36;transform:translateX(62vw);animation-duration:142s;animation-delay:-100s}
+[data-sky='night'] .scenic-cloud{opacity:.16}
+[data-sky='night'] .scenic-cloud-far{opacity:.10}
+@keyframes scenic-drift{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(100vw,0,0)}}
+.scenic-valley-mist{
+  --mist-color:221 235 235;
+  position:absolute;inset:17% -14% 4%;
+  background:
+    radial-gradient(ellipse 54% 13% at 27% 57%,rgb(var(--mist-color)/.53),transparent 100%),
+    radial-gradient(ellipse 48% 16% at 73% 68%,rgb(var(--mist-color)/.46),transparent 100%),
+    radial-gradient(ellipse 67% 20% at 50% 56%,rgb(var(--mist-color)/.19),transparent 100%);
+  opacity:0;animation:ridge-drift 34s ease-in-out alternate infinite;
+}
+[data-sky='night'] .scenic-valley-mist{--mist-color:139 171 202}
+@keyframes ridge-drift{
+  from{transform:translate3d(-8%,3%,0)}
+  to{transform:translate3d(9%,-4%,0)}
+}
+.scenic-snow{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+@media (max-width:767px){
+  .scenic-shade{background:linear-gradient(0deg,rgb(5 16 18/.89),rgb(5 16 18/.43) 42%,transparent 75%)}
+}
+#contact{min-height:calc(100svh - 72px - env(safe-area-inset-top,0px))}
+.card{@apply relative rounded-2xl border border-ink/10 bg-bg2/50 p-6 transition duration-300 hover:border-acc/50;}
+.chip{@apply rounded-full border border-ink/15 px-3 py-1 text-sm}
+.btn{@apply inline-flex items-center gap-2 rounded-full border border-acc px-6 py-3 font-semibold transition hover:-translate-y-0.5}
+.btn-p{@apply bg-acc text-bg}
+.scenic-primary{@apply border-white bg-white text-slate-900 hover:bg-slate-100;text-shadow:none}
+.scenic-secondary{@apply border-white/70 bg-slate-950/30 text-white hover:bg-white/15}
+.label{@apply flex items-center gap-2 text-xs font-semibold uppercase tracking-[.22em] text-acc}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}}
