@@ -77,6 +77,51 @@ function LiveDemo({name, demo}: {name: string; demo: LiveProject}) {
   )
 }
 
+function GradientDemo() {
+  const [rate, setRate] = useState(.18)
+  const plot = useRef<HTMLCanvasElement>(null)
+  const loss = Array.from({length: 21}, (_, step) => 25 * (1 - 2 * rate) ** (2 * step))
+  const finalLoss = loss[loss.length - 1]
+  useLayoutEffect(() => {
+    const canvas = plot.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    const {width, height} = canvas
+    const stride = width - 24
+    ctx.clearRect(0, 0, width, height)
+    ctx.strokeStyle = '#435f70'
+    ctx.lineWidth = 1
+    for (const position of [.1, .36, .62, .88]) {
+      ctx.beginPath()
+      ctx.moveTo(10, height * position)
+      ctx.lineTo(width - 10, height * position)
+      ctx.stroke()
+    }
+    const scale = Math.max(...loss)
+    ctx.beginPath()
+    loss.forEach((value, index) => {
+      const x = 12 + stride * index / (loss.length - 1)
+      const y = height * (.88 - .78 * value / scale)
+      if (index === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    })
+    ctx.strokeStyle = '#c5e9ff'
+    ctx.lineWidth = 4
+    ctx.lineJoin = 'round'
+    ctx.stroke()
+  }, [rate])
+  const outcome = rate < 1 ? 'Converging' : rate === 1 ? 'Oscillating' : 'Diverging'
+  return (
+    <div className="station-instrument">
+      <p className="instrument-label">ScalarGrad <span>Loss over 20 steps</span></p>
+      <canvas ref={plot} width="700" height="138" className="gradient-plot" role="img" aria-label={`Loss starts at 25 and ends at ${finalLoss.toPrecision(3)}. ${outcome}.`} />
+      <div className="plot-metrics"><span>Step 0 → 20</span><strong>{outcome}</strong><span>Loss {finalLoss.toPrecision(3)}</span></div>
+      <label className="rate-label" htmlFor="learning-rate">Learning rate <output htmlFor="learning-rate">{rate.toFixed(2)}</output></label>
+      <input id="learning-rate" type="range" min=".02" max="1.12" step=".01" value={rate} onChange={event => setRate(event.target.valueAsNumber)} />
+    </div>
+  )
+}
+
 function ClassifierResults() {
   return (
     <div className="station-instrument">
@@ -93,6 +138,12 @@ const stations = {
   documents: {summary: 'Ask a PDF a question and see which passage supports the answer.', detail: 'FastAPI · LangGraph · Pinecone'},
   classifier: {summary: 'Turns customer complaints into useful categories. Trained on 758,000+ records.', detail: 'FastText · NLP'},
   gradient: {summary: 'A scalar autograd engine built from scratch. Try a higher learning rate and see what happens to the loss.', detail: 'Python · NumPy · Reverse-mode autodiff'},
+}
+
+function ProjectInstrument({project}: {project: (typeof projects)[number]}) {
+  if (project.preview === 'gradient') return <GradientDemo />
+  if (project.demo) return <LiveDemo name={project.name} demo={project.demo} />
+  return <ClassifierResults />
 }
 
 function FieldStations() {
@@ -116,7 +167,7 @@ function FieldStations() {
               <p className="station-detail">{detail}</p>
               <a className="expedition-link" href={project.repo} target="_blank" rel="noopener noreferrer"><Github size={16} aria-hidden="true" /> GitHub <span className="visually-hidden">for {project.name}</span></a>
             </div>
-            {project.demo ? <LiveDemo name={project.name} demo={project.demo} /> : <ClassifierResults />}
+            <ProjectInstrument project={project} />
           </article>
         )
       })}

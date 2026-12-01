@@ -50,7 +50,6 @@ export const projects = [
     altitude: 3970,
     preview: 'gradient',
     repo: 'https://github.com/shaktimaanO-O/ScalarGrad',
-    demo: {url: 'https://shaktimaano-o.github.io/ScalarGrad/'},
   },
 ] as const
 
