@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Github, MapPin, Radio } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Github, MapPin, Radio, X } from 'lucide-react'
 import Navbar from './components/Navbar'
 import Hero, { ResumeLink } from './components/Hero'
 import PhotoBackdrop from './components/PhotoBackdrop'
@@ -42,117 +42,57 @@ function Journal() {
   )
 }
 
-const documentExamples = [
-  { question: 'How long is the pass?', answer: 'The ridge route is 4.2 km from the upper shelter.', evidence: 'Distance from upper shelter to the pass · 4.2 km' },
-  { question: 'Where can I refill water?', answer: 'Refill at the spring beside the upper shelter.', evidence: 'Water · Spring beside the upper shelter' },
-  { question: 'When should I turn back?', answer: 'Turn back by 2:00 p.m. so there’s time to descend.', evidence: 'Turnaround time · 2:00 p.m.' },
-]
+type LiveProject = {
+  url: string
+  embedUrl?: string
+}
 
-function DocumentDemo() {
-  const [question, setQuestion] = useState(0)
-  const [answer, setAnswer] = useState(0)
-  const result = documentExamples[answer]
+function LiveDemo({name, demo}: {name: string; demo: LiveProject}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const title = useId()
+  const [open, setOpen] = useState(false)
+
+  function showDemo() {
+    const modal = dialog.current
+    if (!modal || modal.open) return
+    modal.showModal()
+    setOpen(true)
+  }
+
   return (
     <div className="station-instrument">
-      <p className="instrument-label">DocChat <span>Sample document</span></p>
-      <form className="instrument-controls" onSubmit={event => { event.preventDefault(); setAnswer(question) }}>
-        <label className="visually-hidden" htmlFor="sample-question">Choose a question</label>
-        <select id="sample-question" value={question} onChange={event => setQuestion(Number(event.target.value))}>
-          {documentExamples.map((example, index) => <option key={example.question} value={index}>{example.question}</option>)}
-        </select>
-        <button type="submit">Ask the PDF</button>
-      </form>
-      <div className="answer-sample" aria-live="polite">
-        <p>{result.answer}</p>
-        <small>Source · Field notes, p. {answer + 1}</small>
-        <blockquote>{result.evidence}</blockquote>
-      </div>
+      <p className="instrument-label">Live demo</p>
+      <button className="live-demo-open" type="button" aria-haspopup="dialog" onClick={showDemo}>Try {name}</button>
+      <dialog ref={dialog} className="live-demo-dialog" aria-labelledby={title} onClose={() => setOpen(false)}>
+        <div className="live-demo-bar">
+          <h4 id={title}>{name}</h4>
+          <a href={demo.url} target="_blank" rel="noopener noreferrer">Open in new tab</a>
+          <button className="live-demo-close" type="button" aria-label={`Close ${name} demo`} onClick={() => dialog.current?.close()}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        {open && <iframe src={demo.embedUrl ?? demo.url} title={`${name} live demo`} />}
+      </dialog>
     </div>
   )
 }
 
-const complaintCases = [
-  { name: '“I was charged twice.”', scores: [94, 4, 2] },
-  { name: '“My order never arrived.”', scores: [5, 92, 3] },
-  { name: '“I’m locked out of my account.”', scores: [3, 2, 95] },
-]
-const categories = ['Billing', 'Delivery', 'Account']
-
-function ClassifierDemo() {
-  const [selected, setSelected] = useState(0)
-  const scores = complaintCases[selected].scores
-  const best = Math.max(...scores)
+function ClassifierResults() {
   return (
     <div className="station-instrument">
-      <p className="instrument-label">Complaint classifier <span>Sample predictions</span></p>
-      <div className="instrument-controls instrument-controls-single">
-        <label className="visually-hidden" htmlFor="sample-complaint">Choose a sample complaint</label>
-        <select id="sample-complaint" value={selected} onChange={event => setSelected(Number(event.target.value))}>
-          {complaintCases.map((sample, index) => <option key={sample.name} value={index}>{sample.name}</option>)}
-        </select>
-      </div>
-      <dl className="classifier-bars" aria-live="polite">
-        {categories.map((label, index) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd><span aria-hidden="true" className={scores[index] === best ? 'bar-top' : undefined} style={{width: `${scores[index]}%`}} /></dd>
-            <dd>{scores[index]}%</dd>
-          </div>
-        ))}
+      <p className="instrument-label">Evaluation results</p>
+      <dl className="classifier-results">
+        <div><dt>Accuracy</dt><dd>81.1%</dd></div>
+        <div><dt>F1 score</dt><dd>81.0%</dd></div>
       </dl>
     </div>
   )
 }
 
-function GradientDemo() {
-  const [rate, setRate] = useState(.18)
-  const plot = useRef<HTMLCanvasElement>(null)
-  const loss = Array.from({length: 21}, (_, step) => 25 * (1 - 2 * rate) ** (2 * step))
-  const finalLoss = loss[loss.length - 1]
-  useLayoutEffect(() => {
-    const canvas = plot.current
-    const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) return
-    const {width, height} = canvas
-    const stride = width - 24
-    ctx.clearRect(0, 0, width, height)
-    ctx.strokeStyle = '#435f70'
-    ctx.lineWidth = 1
-    for (const position of [.1, .36, .62, .88]) {
-      ctx.beginPath()
-      ctx.moveTo(10, height * position)
-      ctx.lineTo(width - 10, height * position)
-      ctx.stroke()
-    }
-    const scale = Math.max(...loss)
-    ctx.beginPath()
-    loss.forEach((value, index) => {
-      const x = 12 + stride * index / (loss.length - 1)
-      const y = height * (.88 - .78 * value / scale)
-      if (index === 0) ctx.moveTo(x, y)
-      else ctx.lineTo(x, y)
-    })
-    ctx.strokeStyle = '#c5e9ff'
-    ctx.lineWidth = 4
-    ctx.lineJoin = 'round'
-    ctx.stroke()
-  }, [rate])
-  const outcome = rate < 1 ? 'Converging' : rate === 1 ? 'Oscillating' : 'Diverging'
-  return (
-    <div className="station-instrument">
-      <p className="instrument-label">ScalarGrad <span>Loss over 20 steps</span></p>
-      <canvas ref={plot} width="700" height="138" className="gradient-plot" role="img" aria-label={`Loss starts at 25 and ends at ${finalLoss.toPrecision(3)}. ${outcome}.`} />
-      <div className="plot-metrics"><span>Step 0 → 20</span><strong>{outcome}</strong><span>Loss {finalLoss.toPrecision(3)}</span></div>
-      <label className="rate-label" htmlFor="learning-rate">Learning rate <output htmlFor="learning-rate">{rate.toFixed(2)}</output></label>
-      <input id="learning-rate" type="range" min=".02" max="1.12" step=".01" value={rate} onChange={event => setRate(event.target.valueAsNumber)} />
-    </div>
-  )
-}
-
 const stations = {
-  documents: {Demo: DocumentDemo, summary: 'Ask a PDF a question and see which passage supports the answer.', detail: 'FastAPI · LangGraph · Pinecone'},
-  classifier: {Demo: ClassifierDemo, summary: 'Turns customer complaints into useful categories. Trained on 758,000+ records.', detail: '81.1% accuracy · 81.0% F1'},
-  gradient: {Demo: GradientDemo, summary: 'A scalar autograd engine built from scratch. Try a higher learning rate and see what happens to the loss.', detail: 'Python · NumPy · Reverse-mode autodiff'},
+  documents: {summary: 'Ask a PDF a question and see which passage supports the answer.', detail: 'FastAPI · LangGraph · Pinecone'},
+  classifier: {summary: 'Turns customer complaints into useful categories. Trained on 758,000+ records.', detail: 'FastText · NLP'},
+  gradient: {summary: 'A scalar autograd engine built from scratch. Try a higher learning rate and see what happens to the loss.', detail: 'Python · NumPy · Reverse-mode autodiff'},
 }
 
 function FieldStations() {
@@ -166,7 +106,7 @@ function FieldStations() {
         </nav>
       </div>
       {projects.map(project => {
-        const {Demo, summary, detail} = stations[project.preview]
+        const {summary, detail} = stations[project.preview]
         return (
           <article id={`station-${project.preview}`} key={project.preview} className={`station station-${project.preview}`}>
             <div className="station-copy">
@@ -176,7 +116,7 @@ function FieldStations() {
               <p className="station-detail">{detail}</p>
               <a className="expedition-link" href={project.repo} target="_blank" rel="noopener noreferrer"><Github size={16} aria-hidden="true" /> GitHub <span className="visually-hidden">for {project.name}</span></a>
             </div>
-            <Demo />
+            {project.demo ? <LiveDemo name={project.name} demo={project.demo} /> : <ClassifierResults />}
           </article>
         )
       })}

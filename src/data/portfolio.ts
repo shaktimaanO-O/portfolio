@@ -33,18 +33,24 @@ export const projects = [
     altitude: 3850,
     preview: 'documents',
     repo: 'https://github.com/shaktimaanO-O/docChat',
+    demo: {
+      url: 'https://dockchat.streamlit.app/',
+      embedUrl: 'https://dockchat.streamlit.app/?embed=true',
+    },
   },
   {
     name: 'Complaint Classifier',
     altitude: 3910,
     preview: 'classifier',
     repo: 'https://github.com/shaktimaanO-O/fasttext-complaint-classifier',
+    demo: null,
   },
   {
     name: 'ScalarGrad',
     altitude: 3970,
     preview: 'gradient',
     repo: 'https://github.com/shaktimaanO-O/ScalarGrad',
+    demo: {url: 'https://shaktimaano-o.github.io/ScalarGrad/'},
   },
 ] as const
 
